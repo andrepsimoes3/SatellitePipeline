@@ -3,7 +3,7 @@ import glob
 import click
 
 
-def cleanup_old_csv_files(output_dir='/opt/airflow/data', max_files=2, pattern='UN_OuterSpaceObjectsIndex_*.csv'):
+def cleanup_old_csv_files(output_dir='/opt/airflow/data/raw', max_files=2, pattern='UN_OuterSpaceObjectsIndex_*.csv'):
     """
     Delete the oldest CSV files, keeping only the most recent ones.
     
@@ -58,7 +58,7 @@ def cleanup_old_csv_files(output_dir='/opt/airflow/data', max_files=2, pattern='
 
 
 @click.command()
-@click.option('--output-dir', default='/opt/airflow/data', help='Directory containing CSV files (default: current directory)')
+@click.option('--output-dir', default='/opt/airflow/data/raw', help='Directory containing CSV files (default: /opt/airflow/data/raw)')
 @click.option('--max-files', default=2, type=int, help='Maximum number of CSV files to keep (default: 2)')
 @click.option('--pattern', default='UN_OuterSpaceObjectsIndex_*.csv', 
               help='Glob pattern to match CSV files')

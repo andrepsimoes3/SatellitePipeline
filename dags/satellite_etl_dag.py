@@ -1,22 +1,21 @@
 from airflow import DAG
 from airflow.operators.bash import BashOperator
-from datetime import datetime
+from datetime import datetime, timedelta
 
-# Base paths inside the Airflow container
 PROJECT_ROOT = "/opt/airflow"
 SCRIPTS_DIR = f"{PROJECT_ROOT}/ETL/scripts"
-DATA_DIR = "/opt/airflow/data"
 
 default_args = {
     "owner": "airflow",
     "retries": 1,
+    "depends_on_past": False,
 }
 
 with DAG(
     dag_id="satellite_etl_pipeline",
     default_args=default_args,
     start_date=datetime(2024, 1, 1),
-    schedule_interval="@weekly",
+    schedule="@weekly",
     catchup=False,
     tags=["satellite", "etl"],
 ) as dag:
@@ -26,24 +25,18 @@ with DAG(
         bash_command=(
             f"python {SCRIPTS_DIR}/extraction.py "
             "--batch-size 15 "
-            "--max-loops 2000"
+            "--max-loops 2000 "
+            "--output /opt/airflow/data/raw/UN_OuterSpaceObjectsIndex_{{ ds | replace('-', '.') }}.csv"
         ),
-    )
-
-    manage_files = BashOperator(
-        task_id="file_manager",
-        bash_command=(
-            f"python {SCRIPTS_DIR}/file_manager.py "
-            "--output-dir . "
-            "--max-files 2"
-        ),
+        execution_timeout=timedelta(minutes=60),  # allows long extraction
     )
 
     transform = BashOperator(
         task_id="transform_data",
         bash_command=(
             f"python {SCRIPTS_DIR}/transform.py "
-            "--format parquet"
+            "--input-csv /opt/airflow/data/raw/UN_OuterSpaceObjectsIndex_{{ ds | replace('-', '.') }}.csv "
+            "--output-dir /opt/airflow/data/processed/transformed_satellites_{{ ds | replace('-', '.') }}"
         ),
     )
 
@@ -51,16 +44,15 @@ with DAG(
         task_id="load_to_postgres",
         bash_command=(
             f"python {SCRIPTS_DIR}/load.py "
-            "--input-data ./transformed_satellites_{{ ds | replace('-', '.') }} "
-            "--data-format parquet "
-            "--pg-user airflow "
-            "--pg-pass airflow "
-            "--pg-host postgres "
+            "--input-data /opt/airflow/data/processed/transformed_satellites_{{ ds | replace('-', '.') }} "
+            "--pg-user root "
+            "--pg-pass root "
+            "--pg-host pgdatabase "
             "--pg-port 5432 "
-            "--pg-db airflow "
+            "--pg-db satellite "
             "--target-table satellite_objects "
             "--if-exists replace"
         ),
     )
 
-    extract >> manage_files >> transform >> load
+    extract >> transform >> load

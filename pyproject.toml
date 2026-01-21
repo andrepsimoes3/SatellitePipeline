@@ -1,14 +1,13 @@
 [project]
 name = "satellitepipeline"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
+description = "Satellite ETL pipeline"
 requires-python = ">=3.11"
+
 dependencies = [
-    "apache-airflow>=3.1.6",
     "click>=8.3.1",
     "pandas>=2.3.3",
-    "psycopg2>=2.9.11",
+    "psycopg2-binary>=2.9.11",
     "pyspark>=4.1.1",
     "requests>=2.32.5",
     "sqlalchemy>=2.0.45",
