@@ -28,7 +28,11 @@ def load_parquet_to_postgres(
     if not os.path.exists(parquet_path):
         raise FileNotFoundError(parquet_path)
 
-    df = pd.read_parquet(parquet_path)
+    # Handle both single parquet file and directory with parquet files
+    if os.path.isdir(parquet_path):
+        df = pd.read_parquet(parquet_path)
+    else:
+        df = pd.read_parquet(parquet_path)
     df = df[df["id"].notna() & (df["id"] != "")]
 
     engine = create_engine(

@@ -1,4 +1,4 @@
-version: "3.9"
+# version: "3.9"
 
 x-airflow-common:
   &airflow-common
@@ -160,6 +160,8 @@ services:
         mkdir -p /opt/airflow/data/raw
         mkdir -p /opt/airflow/data/processed
         chown -R "${AIRFLOW_UID}:0" /opt/airflow/data
+        chmod -R 755 /opt/airflow/data
+        echo "Directories created and permissions set."
     environment:
       <<: *airflow-common-env
       _AIRFLOW_DB_MIGRATE: 'true'

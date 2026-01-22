@@ -30,6 +30,7 @@ RUN pip install --no-cache-dir uv
 COPY pyproject.toml uv.lock /opt/airflow/
 
 # Install project dependencies ONLY
+ENV UV_SYSTEM_PYTHON=1
 RUN uv sync --locked
 
 # -----------------------------
@@ -37,6 +38,11 @@ RUN uv sync --locked
 # -----------------------------
 COPY ETL /opt/airflow/ETL
 
+# -----------------------------
+# Create data directories with proper permissions
+# -----------------------------
 USER root
-RUN chown -R airflow:0 /opt/airflow
+RUN mkdir -p /opt/airflow/data/raw /opt/airflow/data/processed && \
+    chown -R airflow:0 /opt/airflow && \
+    chmod -R 755 /opt/airflow/data
 USER airflow

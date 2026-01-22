@@ -5,6 +5,7 @@ description = "Satellite ETL pipeline"
 requires-python = ">=3.11"
 
 dependencies = [
+    "apache-airflow-providers-apache-spark>=5.5.0",
     "click>=8.3.1",
     "pandas>=2.3.3",
     "psycopg2-binary>=2.9.11",
