@@ -17,6 +17,10 @@ x-airflow-common:
     AIRFLOW__CORE__LOAD_EXAMPLES: 'true'
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://airflow-apiserver:8080/execution/'
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
+    # Set AIRFLOW_BASE_URL in .env to your externally-facing URL (e.g. Codespaces forwarded URL)
+    # Example: AIRFLOW_BASE_URL=https://automatic-chainsaw-...-8080.app.github.dev
+    AIRFLOW__API__BASE_URL: ${AIRFLOW_BASE_URL:-http://localhost:8080}
+    AIRFLOW__WEBSERVER__BASE_URL: ${AIRFLOW_BASE_URL:-http://localhost:8080}
     _PIP_ADDITIONAL_REQUIREMENTS: ${_PIP_ADDITIONAL_REQUIREMENTS:-}
     AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     SPARK_LOCAL_DIRS: '/tmp'
@@ -71,6 +75,9 @@ services:
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: root
+      # Allow cookies from forwarded/dev host (useful for Codespaces / forwarded URLs)
+      PGADMIN_CONFIG_SESSION_COOKIE_SAMESITE: "None"
+      PGADMIN_CONFIG_SESSION_COOKIE_SECURE: "True"
     ports:
       - "8085:80"
 
@@ -156,9 +163,11 @@ services:
     command:
       - -c
       - |
+        echo "Initializing Airflow DB and creating user..."
+        airflow db migrate
+        airflow users create --username ${_AIRFLOW_WWW_USER_USERNAME:-airflow} --password ${_AIRFLOW_WWW_USER_PASSWORD:-airflow} --firstname Airflow --lastname Admin --role Admin --email admin@example.com || true
         echo "Creating required directories..."
-        mkdir -p /opt/airflow/data/raw
-        mkdir -p /opt/airflow/data/processed
+        mkdir -p /opt/airflow/data/raw /opt/airflow/data/processed
         chown -R "${AIRFLOW_UID}:0" /opt/airflow/data
         chmod -R 755 /opt/airflow/data
         echo "Directories created and permissions set."

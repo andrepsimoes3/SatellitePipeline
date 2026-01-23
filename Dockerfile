@@ -33,6 +33,11 @@ COPY pyproject.toml uv.lock /opt/airflow/
 ENV UV_SYSTEM_PYTHON=1
 RUN uv sync --locked
 
+# Ensure pyspark is available in the image (explicit, reproducible)
+# Install as the 'airflow' user to follow the official image guidance
+USER airflow
+RUN pip install --no-cache-dir pyspark==4.1.1
+
 # -----------------------------
 # Copy project files
 # -----------------------------
